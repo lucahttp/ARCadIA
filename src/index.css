@@ -1,0 +1,631 @@
+/* ===== ARCadIA Design System ===== */
+/* Neo-Brutalist style inspired by FunctionGemma Physics Playground */
+
+/* === Reset & Base === */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Core Palette */
+  --bg-primary: #e0e7ff;
+  --bg-dot: #a5b4fc;
+  --neo-black: #1a1a1a;
+  --neo-white: #ffffff;
+  --neo-purple: #a78bfa;
+  --neo-yellow: #facc15;
+  --neo-green: #4ade80;
+  --neo-red: #f87171;
+  --neo-blue: #60a5fa;
+  --neo-gray: #94a3b8;
+  --neo-cyan: #22d3ee;
+  --neo-orange: #fb923c;
+
+  /* Shadows */
+  --shadow-neo: 4px 4px 0px 0px #000000;
+  --shadow-neo-sm: 2px 2px 0px 0px #000000;
+  --shadow-neo-lg: 8px 8px 0px 0px #000000;
+
+  /* Typography */
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Fira Code', 'Cascadia Code', monospace;
+
+  /* Borders */
+  --border-thick: 3px solid var(--neo-black);
+  --border-thin: 2px solid var(--neo-black);
+
+  /* Panel sizing */
+  --toolbar-height: 56px;
+  --chat-width: 340px;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--neo-black);
+}
+
+body {
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #fff; border-left: 2px solid black; }
+::-webkit-scrollbar-thumb { background: #000; border: 2px solid #fff; }
+::-webkit-scrollbar-thumb:hover { background: #333; }
+
+/* === Neo-Brutalist Utilities === */
+.neo-border { border: var(--border-thick); }
+.neo-border-thin { border: var(--border-thin); }
+
+.neo-shadow { box-shadow: var(--shadow-neo); }
+.neo-shadow-sm { box-shadow: var(--shadow-neo-sm); }
+.neo-shadow-lg { box-shadow: var(--shadow-neo-lg); }
+
+.neo-btn {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: var(--border-thin);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.1s ease-in-out;
+  background: var(--neo-white);
+  color: var(--neo-black);
+  box-shadow: var(--shadow-neo-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-neo);
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px #000;
+}
+
+.neo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.neo-btn.primary { background: var(--neo-purple); }
+.neo-btn.success { background: var(--neo-green); }
+.neo-btn.danger { background: var(--neo-red); }
+.neo-btn.warning { background: var(--neo-yellow); }
+.neo-btn.info { background: var(--neo-blue); }
+
+/* === Layout === */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.toolbar {
+  height: var(--toolbar-height);
+  background: var(--neo-black);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.toolbar .logo {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--neo-white);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar .logo .accent {
+  background: var(--neo-purple);
+  color: var(--neo-black);
+  padding: 2px 6px;
+}
+
+.toolbar .logo .sub {
+  font-size: 0.55rem;
+  color: var(--neo-gray);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  padding: 12px;
+  gap: 12px;
+}
+
+/* === Editor Panel === */
+.editor-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--neo-white);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-neo);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.editor-panel .panel-header {
+  background: var(--neo-yellow);
+  padding: 8px 16px;
+  border-bottom: var(--border-thin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.editor-panel .panel-header h2 {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.editor-container {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* === Viewer Panel === */
+.viewer-panel {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  background: var(--neo-white);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-neo);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.viewer-panel .panel-header {
+  background: var(--neo-blue);
+  padding: 8px 16px;
+  border-bottom: var(--border-thin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.viewer-panel .panel-header h2 {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.viewer-container {
+  flex: 1;
+  position: relative;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.viewer-container model-viewer {
+  width: 100%;
+  height: 100%;
+}
+
+.viewer-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--neo-gray);
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.viewer-placeholder i {
+  font-size: 3rem;
+  opacity: 0.4;
+}
+
+/* === Chat Panel === */
+.chat-panel {
+  width: var(--chat-width);
+  display: flex;
+  flex-direction: column;
+  background: var(--neo-white);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-neo);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.chat-panel .panel-header {
+  background: var(--neo-green);
+  padding: 8px 16px;
+  border-bottom: var(--border-thin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.chat-panel .panel-header h2 {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-input-area {
+  padding: 12px;
+  border-top: var(--border-thin);
+  background: #f8fafc;
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input-area textarea {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border: var(--border-thin);
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  line-height: 1.5;
+  background: var(--neo-white);
+  min-height: 44px;
+  max-height: 120px;
+}
+
+.chat-input-area textarea:focus {
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.3);
+}
+
+/* === Chat Messages === */
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: slideIn 0.2s ease-out;
+}
+
+.chat-message.user {
+  align-items: flex-end;
+}
+
+.chat-message.assistant {
+  align-items: flex-start;
+}
+
+.chat-message .message-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  color: var(--neo-gray);
+}
+
+.chat-message .message-bubble {
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  max-width: 90%;
+  border: var(--border-thin);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.chat-message.user .message-bubble {
+  background: var(--neo-purple);
+  color: var(--neo-black);
+}
+
+.chat-message.assistant .message-bubble {
+  background: var(--neo-white);
+  color: var(--neo-black);
+}
+
+.chat-message .code-block {
+  background: var(--neo-black);
+  color: var(--neo-green);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin-top: 8px;
+  border: 2px solid var(--neo-black);
+  white-space: pre-wrap;
+}
+
+/* === Status Badges === */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--neo-white);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-neo-sm);
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--neo-black);
+}
+
+.status-dot.ready { background: var(--neo-red); }
+.status-dot.loading { background: var(--neo-yellow); animation: pulse 1.5s infinite; }
+.status-dot.rendering { background: var(--neo-blue); animation: pulse 0.8s infinite; }
+.status-dot.success { background: var(--neo-green); }
+.status-dot.error { background: var(--neo-red); }
+
+/* === Loading Overlay === */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.loading-overlay .spinner {
+  width: 56px;
+  height: 56px;
+  border: 4px solid transparent;
+  border-top-color: var(--neo-green);
+  border-bottom-color: var(--neo-green);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-overlay .loading-text {
+  color: var(--neo-white);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.loading-overlay .loading-sub {
+  color: var(--neo-gray);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.loading-overlay .loading-progress {
+  width: 300px;
+  height: 12px;
+  border: var(--border-thin);
+  background: var(--neo-white);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.loading-overlay .loading-progress .bar {
+  height: 100%;
+  background: var(--neo-green);
+  transition: width 0.3s ease;
+}
+
+/* === Error Banner === */
+.error-banner {
+  background: var(--neo-red);
+  color: var(--neo-black);
+  padding: 6px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-neo-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* === Output Console === */
+.output-console {
+  background: var(--neo-black);
+  color: var(--neo-green);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 8px 12px;
+  line-height: 1.6;
+  overflow-y: auto;
+  max-height: 120px;
+  border-top: var(--border-thin);
+  flex-shrink: 0;
+}
+
+.output-console .error { color: var(--neo-red); }
+.output-console .warning { color: var(--neo-yellow); }
+
+/* === Animations === */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* === Toolbar Buttons === */
+.toolbar-btn {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 2px solid rgba(255,255,255,0.2);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: transparent;
+  color: var(--neo-white);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-btn:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.4);
+}
+
+.toolbar-btn:active {
+  transform: scale(0.96);
+}
+
+.toolbar-btn.render {
+  background: var(--neo-green);
+  color: var(--neo-black);
+  border-color: var(--neo-green);
+}
+
+.toolbar-btn.render:hover {
+  background: #86efac;
+}
+
+.toolbar-btn.export {
+  background: var(--neo-purple);
+  color: var(--neo-black);
+  border-color: var(--neo-purple);
+}
+
+/* === Welcome screen === */
+.welcome-card {
+  background: var(--neo-white);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-neo-lg);
+  padding: 40px;
+  max-width: 480px;
+  text-align: center;
+  animation: bounceIn 0.4s ease-out;
+}
+
+.welcome-card h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.welcome-card p {
+  font-size: 0.85rem;
+  color: var(--neo-gray);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* === Tooltip === */
+.tooltip {
+  position: relative;
+}
+
+.tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--neo-black);
+  color: var(--neo-white);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.tooltip:hover::after {
+  opacity: 1;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .main-content {
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+  }
+  
+  .chat-panel {
+    width: 100%;
+    max-height: 40vh;
+  }
+  
+  .editor-panel,
+  .viewer-panel {
+    min-height: 200px;
+  }
+}
