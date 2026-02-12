@@ -7,7 +7,7 @@ export default function Toolbar({ onRender, onExport, renderStatus, aiReady }) {
             <div className="logo">
                 <i className="fas fa-cube" style={{ color: 'var(--neo-purple)' }}></i>
                 <span>
-                    ARC<span className="accent">ad</span>IA
+                    AR<span className="accent">CAD</span>IA
                 </span>
                 <span className="sub">AI CAD Editor</span>
             </div>

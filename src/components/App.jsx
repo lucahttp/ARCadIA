@@ -28,6 +28,7 @@ export default function App() {
     const [renderOutput, setRenderOutput] = useState([]);
     const [aiLoading, setAiLoading] = useState(false);
     const [aiReady, setAiReady] = useState(false);
+    const [lastStlBlob, setLastStlBlob] = useState(null);
     const [messages, setMessages] = useState([
         {
             role: 'assistant',
@@ -35,8 +36,69 @@ export default function App() {
         },
     ]);
 
-    const workerRef = useRef(null);
+    const scadWorkerRef = useRef(null);
     const aiWorkerRef = useRef(null);
+
+    // Initialize OpenSCAD WASM worker
+    useEffect(() => {
+        const worker = new Worker(
+            new URL('../engine/openscad-worker.js', import.meta.url),
+            { type: 'module' }
+        );
+
+        worker.onmessage = (e) => {
+            const { type, payload } = e.data;
+            switch (type) {
+                case 'ready':
+                    console.log('[OpenSCAD] WASM engine ready');
+                    break;
+                case 'stdout':
+                    setRenderOutput((prev) => [...prev, { type: 'info', text: payload }]);
+                    break;
+                case 'stderr':
+                    setRenderOutput((prev) => [...prev, {
+                        type: payload.includes('ERROR') || payload.includes('error') ? 'error'
+                            : payload.includes('WARNING') || payload.includes('warning') ? 'warning'
+                                : 'info',
+                        text: payload,
+                    }]);
+                    break;
+                case 'result':
+                    setRenderStatus('success');
+
+                    if (!payload.isPreview) {
+                        setRenderOutput((prev) => [
+                            ...prev,
+                            { type: 'info', text: `✅ Render complete in ${payload.elapsedMs}ms (${(payload.output.byteLength / 1024).toFixed(1)} KB)` },
+                        ]);
+                    }
+
+                    // Create Blob URL for the 3D viewer
+                    const blob = new Blob([payload.output], { type: 'application/octet-stream' });
+                    const newUrl = URL.createObjectURL(blob);
+
+                    // Cleanup old URL
+                    setModelUrl(prev => {
+                        if (prev) URL.revokeObjectURL(prev);
+                        return newUrl;
+                    });
+
+                    // Store the STL blob for export
+                    setLastStlBlob(blob);
+                    break;
+                case 'error':
+                    setRenderStatus('error');
+                    setRenderOutput((prev) => [...prev, { type: 'error', text: `❌ ${payload}` }]);
+                    break;
+            }
+        };
+
+        // Pre-initialize the WASM engine
+        worker.postMessage({ type: 'init' });
+        scadWorkerRef.current = worker;
+
+        return () => worker.terminate();
+    }, []);
 
     // Initialize AI worker
     useEffect(() => {
@@ -129,22 +191,35 @@ export default function App() {
         [source]
     );
 
-    // Handle render (placeholder for OpenSCAD WASM)
-    const handleRender = useCallback(() => {
-        setRenderStatus('rendering');
-        setRenderOutput([{ type: 'info', text: 'Rendering...' }]);
+    // Handle render via OpenSCAD WASM
+    const handleRender = useCallback((isPreview = false) => {
+        if (!scadWorkerRef.current) return;
 
-        // Simulate render for now (OpenSCAD WASM integration will be added)
-        setTimeout(() => {
-            setRenderStatus('success');
-            setRenderOutput([
-                { type: 'info', text: 'Rendering complete.' },
-                { type: 'info', text: 'Note: Full OpenSCAD WASM rendering will be integrated soon.' },
-            ]);
-        }, 1500);
+        setRenderStatus(isPreview ? 'previewing' : 'rendering');
+        if (!isPreview) {
+            setRenderOutput([{ type: 'info', text: '⚙️ Compiling Full Render...' }]);
+        }
+
+        scadWorkerRef.current.postMessage({
+            type: 'render',
+            payload: {
+                source: source,
+                format: 'stl',
+                isPreview: isPreview,
+            },
+        });
     }, [source]);
 
-    // Handle export
+    // Auto-preview logic (debounce 1s)
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            handleRender(true);
+        }, 1000);
+
+        return () => clearTimeout(timer);
+    }, [source, handleRender]);
+
+    // Handle export — .scad or .stl
     const handleExport = useCallback(() => {
         // Create a downloadable .scad file
         const blob = new Blob([source], { type: 'text/plain' });
@@ -154,7 +229,19 @@ export default function App() {
         a.download = 'model.scad';
         a.click();
         URL.revokeObjectURL(url);
-    }, [source]);
+
+        // Also export STL if available
+        if (lastStlBlob) {
+            setTimeout(() => {
+                const stlUrl = URL.createObjectURL(lastStlBlob);
+                const stlLink = document.createElement('a');
+                stlLink.href = stlUrl;
+                stlLink.download = 'model.stl';
+                stlLink.click();
+                URL.revokeObjectURL(stlUrl);
+            }, 300);
+        }
+    }, [source, lastStlBlob]);
 
     return (
         <div className="app-container">
